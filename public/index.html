@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamerNews - Tu portal de videojuegos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>GamerNews 🎮</h1>
+        <nav id="menu-navegacion">
+            <a href="/">Inicio</a>
+            <a href="/login.html" id="link-login">Iniciar Sesión</a>
+            <a href="/register.html" id="link-register">Registrarse</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2 id="saludo-bienvenida">Últimas Noticias</h2>
+        <section id="contenedor-noticias">
+            <!-- Las noticias se cargan de forma dinámica aquí -->
+        </section>
+    </main>
+
+    <script>
+        // Comprobar si hay un usuario logueado mediante la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const usuario = urlParams.get('user');
+        
+        if (usuario) {
+            document.getElementById('saludo-bienvenida').innerText = `¡Bienvenido de vuelta, ${usuario}!`;
+            document.getElementById('link-login').style.display = 'none';
+            document.getElementById('link-register').style.display = 'none';
+            
+            // Añadir botón de cerrar sesión simulado
+            const botonSalir = document.createElement('a');
+            botonSalir.href = '/';
+            botonSalir.innerText = 'Cerrar Sesión';
+            document.getElementById('menu-navegacion').appendChild(botonSalir);
+        }
+
+        // Fetch para cargar noticias desde el backend
+        fetch('/api/noticias')
+            .then(res => res.json())
+            .then(noticias => {
+                const contenedor = document.getElementById('contenedor-noticias');
+                if(noticias.length === 0) {
+                    contenedor.innerHTML = '<p>No hay noticias disponibles en este momento.</p>';
+                    return;
+                }
+                noticias.forEach(item => {
+                    const articulo = document.createElement('article');
+                    articulo.className = 'noticia-card';
+                    articulo.innerHTML = `
+                        <span class="categoria">${item.categoria}</span>
+                        <h3>${item.titulo}</h3>
+                        <p class="copete"><strong>${item.copete}</strong></p>
+                        <p class="contenido">${item.contenido}</p>
+                    `;
+                    contenedor.appendChild(articulo);
+                });
+            })
+            .catch(err => console.error('Error cargando noticias:', err));
+    </script>
+</body>
+</html>
